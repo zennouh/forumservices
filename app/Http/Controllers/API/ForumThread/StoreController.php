@@ -14,14 +14,16 @@ class StoreController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
+            'mom_id' => 'required|integer',
         ]);
 
         $thread = ForumThread::create([
             'title' => $request->input('title'),
             'content' => $request->input('content'),
-            'mom_id' => Auth::id(),
+            'mom_id' => $request->input('mom_id'),
         ]);
 
-        return response()->json($thread->load('author'));
+        // return response()->json($thread->load('author'));
+        return response()->json($thread);
     }
 }

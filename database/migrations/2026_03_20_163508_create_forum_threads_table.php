@@ -10,7 +10,7 @@ return new class extends Migration {
             $table->id();
             $table->string('title');
             $table->text('content');
-            $table->foreignId('mom_id')->constrained('moms')->cascadeOnDelete();
+            $table->integer('mom_id');
             $table->timestamps();
         });
     }

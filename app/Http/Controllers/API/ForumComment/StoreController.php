@@ -18,10 +18,10 @@ class StoreController extends Controller
 
         $comment = ForumComment::create([
             'content' => $request->input('content'),
-            'mom_id' => Auth::id(),
+            'mom_id' => $request->input('mom_id'),
             'thread_id' => $thread->id,
         ]);
 
-        return response()->json($comment->load('author'));
+        return response()->json($comment, 201);
     }
 }

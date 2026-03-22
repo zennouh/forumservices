@@ -1,0 +1,40 @@
+services:
+  forums:
+    build:
+      context: .
+      dockerfile: docker/dockerfile
+    container_name: forums_container 
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html 
+    depends_on:
+      - forums_db
+    networks:
+      - forums_network
+      - app_network
+
+  forums_db:
+    image: postgres:16
+    container_name: forums_db_container
+    environment:
+      - POSTGRES_USER=nouh
+      - POSTGRES_PASSWORD=nouh2001
+      - POSTGRES_DB=forums_db_name
+    ports:
+      - "5433:5432"
+    volumes:
+      - forums_db_data:/var/lib/postgresql/data
+    networks:
+      - forums_network
+      - app_network
+
+
+networks:
+  forums_network:
+    driver: bridge
+  app_network:
+    external: true    
+
+volumes:
+  forums_db_data:

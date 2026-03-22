@@ -11,10 +11,7 @@ class ForumThread extends Model
 
     protected $fillable = ['title', 'content', 'mom_id'];
 
-    public function author()
-    {
-        return $this->belongsTo(User::class, 'mom_id');
-    }
+
 
     public function comments()
     {

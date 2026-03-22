@@ -9,7 +9,7 @@ return new class extends Migration {
         Schema::create('forum_comments', function (Blueprint $table) {
             $table->id();
             $table->text('content');
-            $table->foreignId('mom_id')->constrained('moms')->cascadeOnDelete();
+            $table->integer('mom_id');
             $table->foreignId('thread_id')->constrained('forum_threads')->cascadeOnDelete();
             $table->timestamps();
         });
