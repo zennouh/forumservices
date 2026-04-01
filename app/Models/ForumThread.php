@@ -11,10 +11,14 @@ class ForumThread extends Model
 
     protected $fillable = ['title', 'content', 'mom_id'];
 
-
+    
 
     public function comments()
     {
         return $this->hasMany(ForumComment::class, 'thread_id');
+    }
+    public function likes()
+    {
+        return $this->hasMany(Like::class, "forum_thread_id");
     }
 }

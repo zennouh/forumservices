@@ -11,12 +11,25 @@ class IndexController extends Controller
 {
     public function __invoke()
     {
- 
-        $threads = ForumThread::with('comments')->latest()->get();
-        // $ids = implode(',', $comments->pluck('mom_id')->toArray());
+
+        $threads = ForumThread::with([
+            'comments',
+            // "likes"
+        ])->withCount('likes as liked_by_user_count')
+            ->latest()->get();
+
         $ids = $threads->pluck('mom_id')->toArray();
 
-        $users = DB::connection('auth_db')
+
+        if (empty($ids)) {
+            return response()->json([
+                "message" => "No threads found"
+            ], 200);
+        }
+
+        $connection = DB::connection('auth_db');
+
+        $users = $connection
             ->table('users')
             ->addSelect("id", "name", "avatar")
             ->whereIn('id', $ids)
@@ -28,22 +41,24 @@ class IndexController extends Controller
         });
 
         $comments_ids = $threads->pluck('comments.*.mom_id')->flatten()->toArray();
-        // dd($comments_ids);
-        $comments_users = DB::connection('auth_db')
+        $comments_users = $connection
             ->table('users')
             ->addSelect("id", "name", "avatar")
             ->whereIn('id', $comments_ids)
             ->get();
 
-        // dd($comments_users);
         $comments_usersById = collect($comments_users)->keyBy('id');
 
-        $threads->each(function ($thread) use ($comments_usersById) {
-            $thread->comments->each(function ($comment) use ($comments_usersById) {
-                $comment->author = $comments_usersById->get($comment->mom_id);
-            });
-        });
+        $threads->each(
+            function ($thread) use ($comments_usersById) {
+                $thread->comments->each(
+                    function ($comment) use ($comments_usersById) {
+                        $comment->author = $comments_usersById->get($comment->mom_id);
+                    },
+                );
+            },
+        );
 
-        return $threads;
+        return response()->json($threads, 200);
     }
 }
